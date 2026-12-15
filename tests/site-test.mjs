@@ -4,9 +4,13 @@ import fs from 'node:fs';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-test('landing page links to the public visual and source', () => {
-  assert.match(html, /href="\/em-visuals\/"/);
-  assert.match(html, /https:\/\/github\.com\/TheChaosBureau\/em-visuals/);
+test('landing page does not link to the archived em-visuals project', () => {
+  assert.doesNotMatch(html, /em-visuals/i);
+});
+
+test('every link on the landing page is the stylesheet or the public GitHub organization', () => {
+  const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(hrefs, ['./styles.css', 'https://github.com/TheChaosBureau']);
 });
 
 test('landing page contains no private dashboard surface', () => {
